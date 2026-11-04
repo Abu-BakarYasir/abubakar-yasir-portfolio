@@ -1,15 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ExternalLink, Github } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { projects } from "@/content/projects";
-import { profile } from "@/content/profile";
-import { GlassPanel } from "@/components/glass/GlassPanel";
-import { GlassButton } from "@/components/glass/GlassButton";
+import { CoralLink } from "@/components/ui/links";
 import { ProjectGallery } from "@/components/ui/ProjectGallery";
 import { ProjectNav } from "@/components/ui/ProjectNav";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { Reveal } from "@/components/motion/Reveal";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -43,174 +39,97 @@ export default async function CaseStudy({
   const next = projects[(index + 1) % projects.length];
   const prev = projects[(index - 1 + projects.length) % projects.length];
 
-  const slides = project.cover
-    ? [project.cover, ...project.images]
-    : project.images;
+  const slides = project.cover ? [project.cover, ...project.images] : project.images;
 
   return (
-    <>
-      {/* Minimal top bar. max-w-[1240px] to match the home nav — it was max-w-5xl
-          here, so the bar visibly changed width on navigation. */}
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-        <div className="glass flex w-full max-w-[1240px] items-center justify-between gap-3 rounded-full px-4 py-2 sm:py-2.5">
+    <main id="main">
+      <section className="bg-navy pt-4 pb-8 lg:pt-8 lg:pb-14">
+        <div className="shell">
           <Link
-            href="/#projects"
-            className="inline-flex min-w-0 items-center gap-2 py-1.5 text-sm text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-fg)]"
+            href={`/#work-${project.slug}`}
+            className="group inline-flex min-h-11 items-center gap-1.5 text-sm no-underline transition-colors duration-200 hover:text-peach"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <ArrowLeft
+              aria-hidden
+              className="h-4 w-4 transition-transform duration-200 ease-(--ease-soft) group-hover:-translate-x-0.5"
+              strokeWidth={1.75}
+            />
             All work
           </Link>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link href="/" className="font-display text-sm font-semibold">
-              {profile.firstName}
-            </Link>
-            {/* Was missing entirely here, so switching theme meant going home. */}
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-4xl px-6 pt-[calc(var(--nav-h)+2rem)] pb-20 sm:pt-32 sm:pb-24">
-        {/* Hero */}
-        <Reveal>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-[var(--color-accent)]">
-              {project.year}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-[var(--color-fg-faint)]" />
-            <span className="font-mono text-xs text-[var(--color-fg-muted)]">
-              {project.status}
-            </span>
-          </div>
-          <h1
-            className="mt-4 font-display font-bold leading-[1.05]"
-            style={{ fontSize: "var(--text-h2)" }}
-          >
+          <p className="mt-6 flex items-center gap-2 text-sm leading-5 font-medium lg:mt-10">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-coral" />
+            {project.status}, {project.year}
+          </p>
+          <h1 className="mt-3 text-[44px] leading-[46px] font-normal tracking-[-0.045em] lg:text-[clamp(3.25rem,6.2vw,6rem)] lg:leading-[1.02]">
             {project.title}
           </h1>
-          <p className="mt-3 text-base text-[var(--color-fg-muted)] sm:text-lg">
-            {project.tagline}
-          </p>
-
-          <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="mt-3 lg:mt-5 lg:flex lg:items-center lg:justify-between lg:gap-8">
+            <p className="text-[17px] leading-6 text-cream/88 lg:text-[19px] lg:leading-7">{project.tagline}</p>
             {project.liveUrl && (
-              <GlassButton
-                href={project.liveUrl}
-                variant="primary"
-                className="w-full sm:w-auto"
-              >
-                <ExternalLink className="h-4 w-4" />
+              <CoralLink href={project.liveUrl} external className="mt-4 flex-none lg:mt-0">
                 Visit live site
-              </GlassButton>
-            )}
-            {project.repoUrl && (
-              <GlassButton
-                href={project.repoUrl}
-                variant="glass"
-                className="w-full sm:w-auto"
-              >
-                <Github className="h-4 w-4" />
-                Source
-              </GlassButton>
+              </CoralLink>
             )}
           </div>
-        </Reveal>
+        </div>
+      </section>
 
-        {/* Gallery — the designed cover leads, then the real screenshots. One
-            carousel rather than a cover block stacked above a second gallery,
-            so there is a single place to look. */}
-        {slides.length > 0 ? (
-          <Reveal className="mt-10 sm:mt-14" y={28}>
-            <ProjectGallery images={slides} />
-          </Reveal>
-        ) : (
-          <Reveal className="mt-10 sm:mt-14">
-            <GlassPanel className="grid place-items-center p-8 text-center sm:p-12">
-              <p className="font-mono text-sm text-[var(--color-fg-muted)]">
-                {project.imagesPending
-                  ? "Screenshots coming soon."
-                  : "No preview available."}
-              </p>
-            </GlassPanel>
-          </Reveal>
-        )}
+      <div className="on-cream bg-cream text-navy">
+        <div className="shell pt-6 pb-10 lg:pt-14 lg:pb-[clamp(56px,7vw,104px)]">
+          <ProjectGallery images={slides} />
 
-        {/* Body */}
-        <div className="mt-12 grid gap-10 sm:mt-16 sm:gap-12">
-          <Reveal>
+          <div className="mt-10 lg:mt-[clamp(56px,6vw,88px)]">
             <Block label="The problem">
-              <p className="text-base leading-relaxed text-[var(--color-fg-muted)] sm:text-lg">
+              <p className="text-[clamp(1.0625rem,1rem+0.5vw,1.5rem)] leading-[1.45] tracking-[-0.01em] text-navy">
                 {project.problem}
               </p>
             </Block>
-          </Reveal>
 
-          <Reveal>
             <Block label="Approach">
-              <ul className="space-y-4">
-                {project.approach.map((a, i) => (
-                  <li key={i} className="flex gap-4">
-                    <span className="mt-1 font-mono text-sm text-[var(--color-accent)]">
-                      {String(i + 1).padStart(2, "0")}
+              <ol>
+                {project.approach.map((step, i) => (
+                  <li key={step} className="flex gap-3 border-t border-navy/16 py-4 first:border-t-0 first:pt-0 lg:gap-5">
+                    <span className="flex-none text-sm leading-6 font-medium text-ink-muted tabular-nums">
+                      {i + 1}
                     </span>
-                    <span className="leading-relaxed text-[var(--color-fg-muted)]">
-                      {a}
-                    </span>
+                    <span className="leading-6 text-ink lg:text-[17px] lg:leading-[26px]">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </Block>
+
+            <Block label="Highlights">
+              <ul className="grid gap-x-8 sm:grid-cols-2">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight} className="flex gap-2.5 border-t border-navy/16 py-3 text-[15px] leading-[22px] first:border-t-0 sm:[&:nth-child(2)]:border-t-0">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-coral" />
+                    {highlight}
                   </li>
                 ))}
               </ul>
             </Block>
-          </Reveal>
 
-          <Reveal>
-            <Block label="Highlights">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {project.highlights.map((h) => (
-                  <div
-                    key={h}
-                    className="flex items-start gap-2.5 rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-glass)] p-4"
-                  >
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-2)]" />
-                    <span className="text-sm leading-snug text-[var(--color-fg)]">
-                      {h}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Block>
-          </Reveal>
-
-          <Reveal>
             <Block label="Tech stack">
-              <div className="flex flex-wrap gap-2">
-                {project.stack.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded-lg border border-[var(--color-glass-border)] px-3 py-1.5 font-mono text-xs text-[var(--color-fg-muted)]"
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
+              <p className="text-[17px] leading-[29px]">{project.stack.join(" · ")}</p>
             </Block>
-          </Reveal>
+          </div>
         </div>
+      </div>
 
-        <Reveal>
-          <ProjectNav prev={prev} next={next} />
-        </Reveal>
-      </main>
-    </>
+      <ProjectNav prev={prev} next={next} />
+    </main>
   );
 }
 
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h2 className="mb-5 font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-accent)]">
+    <section className="grid gap-3 border-t border-navy/24 py-7 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10 lg:py-10">
+      <h2 className="flex items-center gap-2 self-start text-sm leading-6 font-medium">
+        <span aria-hidden className="h-2 w-2 rounded-full bg-coral" />
         {label}
       </h2>
-      {children}
-    </div>
+      <div className="max-w-[820px]">{children}</div>
+    </section>
   );
 }

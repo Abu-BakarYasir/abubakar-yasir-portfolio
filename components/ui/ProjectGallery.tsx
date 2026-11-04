@@ -1,15 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProjectImage } from "@/content/projects";
-import { ThemedImage } from "@/components/ui/ThemedImage";
 import { useAutoplay } from "@/lib/useAutoplay";
 import { cn } from "@/lib/utils";
 
-/** Longer than the home rail's interval: these are dense screenshots, and a
- *  full-page capture takes a moment to take in. */
+/** These are dense screenshots, and a full-page capture takes a moment to take in. */
 const AUTOPLAY_MS = 4000;
 
 /** Slide direction follows navigation: forward enters from the right. */
@@ -21,17 +20,17 @@ const slideVariants = {
 
 /**
  * Case-study image carousel: the designed cover and the real screenshots in a
- * single stage, so the page has one place to look rather than two stacked
- * image blocks.
+ * single stage.
  *
- * Slides are `object-contain` inside a stage sized to the active shot — the
- * images range from a 16:9 cover to a 1425x2670 full-page capture, and
- * cropping those to one uniform box would hide most of the tall ones.
+ * Slides are `object-contain` inside a stage sized to the active shot, because the
+ * images range from a 16:9 cover to a 1425x2670 full-page capture, and cropping
+ * those to one uniform box would hide most of the tall ones.
  */
 export function ProjectGallery({ images }: { images: ProjectImage[] }) {
   const count = images.length;
   const [[index, direction], setState] = useState<[number, number]>([0, 0]);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   const go = useCallback(
     (next: number, dir: number) => {
@@ -63,18 +62,16 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
     if (!strip || !thumb) return;
     strip.scrollTo({
       left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2,
-      behavior: "smooth",
+      behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [index]);
+  }, [index, reduceMotion]);
 
   const active = images[index];
-  // Size the stage to the active shot: wide captures fill it with no dead
-  // space, tall ones stay as large as the cap allows instead of shrinking to
-  // fit a landscape box. Transitioned, because the cover and a full-page
-  // screenshot are very different shapes and an instant jump is jarring.
-  const ratio = active ? (active.width ?? 16) / (active.height ?? 9) : 16 / 9;
+  if (!active) return null;
 
-  if (count === 0) return null;
+  // Size the stage to the active shot: wide captures fill it with no dead space,
+  // tall ones stay as large as the cap allows.
+  const ratio = (active.width ?? 16) / (active.height ?? 9);
 
   return (
     <div
@@ -94,37 +91,12 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
         }
       }}
     >
-      <div className="mb-4 flex items-center justify-end gap-3">
-        {count > 1 && (
-          <>
-            <span className="font-mono text-[11px] text-[var(--color-fg-faint)]">
-              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-            </span>
-            {/* Phone-sized controls live here rather than over the artwork. On a
-                narrow screen the stage fills most of the viewport and the
-                overlay arrows sat on top of the screenshot being examined. */}
-            <div className="flex items-center gap-1 md:hidden">
-              <BarButton label="Previous image" onClick={prev}>
-                <ChevronLeft className="h-5 w-5" />
-              </BarButton>
-              <BarButton label="Next image" onClick={next}>
-                <ChevronRight className="h-5 w-5" />
-              </BarButton>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Stage */}
-      <div className="glass relative overflow-hidden rounded-2xl p-1.5">
-        {/* Heights are classes rather than inline style so they can respond:
-            78vh on a phone left the stage filling the screen with no page
-            context around it, and letterboxed tall captures besides. */}
+      <div className="relative overflow-hidden rounded-[20px] border border-navy/14 bg-cream-raised">
         <div
-          className="relative mx-auto max-h-[58vh] min-h-[200px] w-full overflow-hidden rounded-xl bg-[color-mix(in_oklab,var(--color-fg)_4%,transparent)] sm:max-h-[70vh] sm:min-h-[260px] md:max-h-[78vh]"
+          className="relative mx-auto max-h-[58vh] min-h-[200px] w-full overflow-hidden sm:max-h-[70vh] sm:min-h-[260px] md:max-h-[78vh]"
           style={{
             aspectRatio: ratio,
-            transition: "aspect-ratio 420ms var(--ease-out-expo)",
+            transition: reduceMotion ? undefined : "aspect-ratio 420ms var(--ease-soft)",
           }}
         >
           <AnimatePresence initial={false} custom={direction} mode="popLayout">
@@ -136,7 +108,7 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: reduceMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
               drag={count > 1 ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.18}
@@ -149,10 +121,11 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
                 else if (info.offset.x > 60) prev();
               }}
             >
-              <ThemedImage
-                image={active}
+              <Image
+                src={active.src}
+                alt={active.alt}
                 fill
-                sizes="(max-width: 896px) 100vw, 896px"
+                sizes="(max-width: 1440px) 100vw, 1312px"
                 className="object-contain object-top"
                 priority={index === 0}
                 draggable={false}
@@ -164,17 +137,12 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
             <>
               <Arrow side="left" onClick={prev} />
               <Arrow side="right" onClick={next} />
-              {/* Autoplay countdown, hairline across the bottom of the stage.
-                  Remounts with each slide, which restarts the fill. Omitted
-                  entirely where autoplay never runs (touch, reduced motion) —
+              {/* Omitted entirely where autoplay never runs (touch, reduced motion):
                   a bar that stays empty forever just looks broken. */}
               {available && (
-                <span
-                  key={index}
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] overflow-hidden"
-                >
+                <span key={index} className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] overflow-hidden">
                   <span
-                    className="autoplay-fill block h-full bg-[var(--color-accent)]"
+                    className="autoplay-fill block h-full bg-coral"
                     style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
                     data-paused={!running}
                   />
@@ -185,27 +153,30 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
         </div>
       </div>
 
-      {/* Caption — reserves height so the layout doesn't jump between slides. */}
-      <div className="mt-3 min-h-[2.5rem] px-2">
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={active.src}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.25 }}
-            className="text-center font-mono text-xs leading-relaxed text-[var(--color-fg-faint)]"
-          >
-            {active.caption ?? active.alt}
-          </motion.p>
-        </AnimatePresence>
+      <div className="mt-3 flex items-start justify-between gap-4">
+        {/* Reserves two lines so the layout doesn't jump between slides. */}
+        <p className="min-h-10 text-sm leading-5 text-ink" aria-live="polite">
+          {active.caption ?? active.alt}
+        </p>
+        {count > 1 && (
+          <div className="flex flex-none items-center gap-1">
+            <span className="mr-1 text-[13px] leading-5 text-ink-muted tabular-nums">
+              {index + 1} of {count}
+            </span>
+            <BarButton label="Previous image" onClick={prev}>
+              <ChevronLeft aria-hidden className="h-5 w-5" strokeWidth={1.75} />
+            </BarButton>
+            <BarButton label="Next image" onClick={next}>
+              <ChevronRight aria-hidden className="h-5 w-5" strokeWidth={1.75} />
+            </BarButton>
+          </div>
+        )}
       </div>
 
-      {/* Thumbnails */}
       {count > 1 && (
         <div
           ref={thumbsRef}
-          className="mt-4 flex snap-x gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="no-scrollbar relative mt-3 flex snap-x gap-2 overflow-x-auto p-0.5"
         >
           {images.map((img, i) => (
             <button
@@ -214,67 +185,22 @@ export function ProjectGallery({ images }: { images: ProjectImage[] }) {
               data-thumb={i}
               onClick={() => go(i, i > index ? 1 : -1)}
               aria-label={`Go to image ${i + 1}: ${img.alt}`}
-              aria-current={i === index}
+              aria-current={i === index ? "true" : undefined}
               className={cn(
-                "relative h-16 w-24 shrink-0 snap-start overflow-hidden rounded-lg border transition-all duration-300",
-                i === index
-                  ? "border-[var(--color-accent)] opacity-100 ring-1 ring-[color-mix(in_oklab,var(--color-accent)_50%,transparent)]"
-                  : "border-[var(--color-glass-border)] opacity-45 hover:opacity-80",
+                "relative h-16 w-24 flex-none snap-start overflow-hidden rounded-lg border bg-cream-raised transition-[border-color,opacity] duration-200",
+                i === index ? "border-navy opacity-100" : "border-navy/16 opacity-60 hover:opacity-100",
               )}
             >
-              <ThemedImage
-                image={{ ...img, alt: "" }}
-                fill
-                sizes="96px"
-                className="object-cover object-top"
-              />
+              <Image src={img.src} alt="" fill sizes="96px" className="object-cover object-top" />
             </button>
           ))}
-        </div>
-      )}
-
-      {/* Dot slider, the same pill as the home rail. The active dot doubles as
-          the autoplay countdown, so it restarts its fill whenever the slide
-          changes. Sits under the thumbnails as a second, glanceable read of
-          how far through the set you are. */}
-      {count > 1 && (
-        // Wider gap on phones so the 44px hit areas behind these 6px marks
-        // don't overlap each other.
-        <div className="mt-4 flex items-center justify-center gap-4 sm:gap-2">
-          {images.map((_, i) =>
-            i === index ? (
-              <span
-                key={i}
-                aria-hidden
-                className="relative block h-1.5 w-8 overflow-hidden rounded-full bg-[var(--color-glass-border)]"
-              >
-                {available ? (
-                  <span
-                    className="autoplay-fill absolute inset-0 rounded-full bg-[var(--color-accent)]"
-                    style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
-                    data-paused={!running}
-                  />
-                ) : (
-                  <span className="absolute inset-0 rounded-full bg-[var(--color-accent)]" />
-                )}
-              </span>
-            ) : (
-              <button
-                key={i}
-                type="button"
-                onClick={() => go(i, i > index ? 1 : -1)}
-                aria-label={`Go to image ${i + 1} of ${count}`}
-                className="hit-target relative h-1.5 w-1.5 rounded-full bg-[var(--color-glass-border)] transition-all duration-300 hover:bg-[var(--color-fg-faint)]"
-              />
-            ),
-          )}
         </div>
       )}
     </div>
   );
 }
 
-/** Phone-sized gallery control, sitting in the bar above the stage. */
+/** Controls beside the caption, so nothing covers a screenshot on a small screen. */
 function BarButton({
   label,
   onClick,
@@ -289,7 +215,7 @@ function BarButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-full border border-[var(--color-glass-border)] bg-[var(--color-glass)] text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-fg)]"
+      className="grid h-11 w-11 place-items-center rounded-full border border-navy/20 transition-[background-color,border-color,transform] duration-200 ease-(--ease-soft) hover:border-navy/40 hover:bg-navy/6 active:scale-95 md:hidden"
     >
       {children}
     </button>
@@ -304,17 +230,11 @@ function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void 
       onClick={onClick}
       aria-label={side === "left" ? "Previous image" : "Next image"}
       className={cn(
-        "absolute top-1/2 z-10 h-10 w-10 -translate-y-1/2 place-items-center rounded-full",
-        "border border-[var(--color-glass-border)] bg-[color-mix(in_oklab,var(--color-bg)_70%,transparent)]",
-        "text-[var(--color-fg-muted)] backdrop-blur-md transition-all duration-300",
-        "hover:border-[color-mix(in_oklab,var(--color-accent)_50%,transparent)] hover:text-[var(--color-fg)]",
-        // Pointer devices only — phones get the pair in the bar above the
-        // stage instead, so nothing covers the screenshot.
-        "hidden md:grid md:opacity-0 md:group-hover/gallery:opacity-100 md:focus-visible:opacity-100",
+        "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-navy/88 text-cream backdrop-blur-md transition-[background-color,opacity] duration-200 hover:bg-navy md:grid md:opacity-0 md:group-hover/gallery:opacity-100 md:group-focus-within/gallery:opacity-100 md:focus-visible:opacity-100",
         side === "left" ? "left-3" : "right-3",
       )}
     >
-      <Icon className="h-5 w-5" />
+      <Icon aria-hidden className="h-5 w-5" strokeWidth={1.75} />
     </button>
   );
 }

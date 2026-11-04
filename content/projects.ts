@@ -3,16 +3,19 @@
 
 // `width`/`height` are the file's intrinsic pixel size, needed so tall
 // full-page captures aren't squashed into the default 16:9 aspect ratio.
-// `srcLight` is an alternate cut of the same image for the light theme. Both
-// variants render and CSS picks one off [data-theme], see ThemedImage. Omit
-// it and `src` is used in both themes.
 export type ProjectImage = {
   src: string;
-  srcLight?: string;
   alt: string;
   caption?: string;
   width?: number;
   height?: number;
+};
+
+// The image on the home page's product card, cropped by `position`.
+export type ProjectCardImage = {
+  src: string;
+  alt: string;
+  position: string;
 };
 
 export type Project = {
@@ -30,6 +33,7 @@ export type Project = {
   approach: string[];
   highlights: string[];
   outcomes?: string[];
+  card: ProjectCardImage;
   // The cover is a designed key-art slide. It leads the case-study carousel,
   // ahead of the real screenshots.
   cover?: ProjectImage;
@@ -72,9 +76,13 @@ export const projects: Project[] = [
       "Grad-CAM heatmaps showing what the X-ray model looked at",
       "Answers carry ICD-10 and SNOMED codes plus sources",
     ],
+    card: {
+      src: "/projects/neuromedica/symptom-explorer.png",
+      alt: "Symptom Explorer producing an evidence-grounded differential diagnosis with citations",
+      position: "left top",
+    },
     cover: {
-      src: "/projects/neuromedica/cover-dark.png",
-      srcLight: "/projects/neuromedica/cover-light.png",
+      src: "/projects/neuromedica/cover-light.png",
       alt: "neuroMedica case-study cover showing layered clinical dashboard, chest X-ray analysis and differential diagnosis panels",
       caption: "neuroMedica: evidence-grounded clinical Q&A with imaging on the side.",
       width: 2048,
@@ -152,9 +160,13 @@ export const projects: Project[] = [
       "Relevance scoring across MPs, Lords and committees",
       "Reports written with citations back to the source",
     ],
+    card: {
+      src: "/projects/magnai/report-detail.png",
+      alt: "AI-generated Energy and Net Zero parliamentary monitor report with executive summary, debates, questions and recommended actions",
+      position: "left top",
+    },
     cover: {
-      src: "/projects/magnai/cover-dark.png",
-      srcLight: "/projects/magnai/cover-light.png",
+      src: "/projects/magnai/cover-light.png",
       alt: "Magnai case-study cover showing layered intelligence report, tenant dashboard and stakeholder-mapping panels",
       caption: "Magnai: political monitoring across four UK legislatures, written up automatically.",
       width: 2048,
@@ -232,9 +244,15 @@ export const projects: Project[] = [
     ],
     // TODO: only the dashboard is captured so far. Still to add: Clinicals,
     // Patients, Devices, Analytics and Reports, all behind the app login.
+    // The designed cover rather than the real dashboard capture, which only has
+    // test data in it so far. Swap in a real capture once there is one.
+    card: {
+      src: "/projects/lynxflow-health/cover-light.png",
+      alt: "Lynxflow-Health clinical dashboard with device compliance, latest devices and facility overview",
+      position: "right 22%",
+    },
     cover: {
-      src: "/projects/lynxflow-health/cover-dark.png",
-      srcLight: "/projects/lynxflow-health/cover-light.png",
+      src: "/projects/lynxflow-health/cover-light.png",
       alt: "Lynxflow-Health case-study cover showing a clinical dashboard panel with connected-device compliance",
       caption: "Lynxflow-Health: adherence tracking from real hardware, split by role.",
       width: 2048,

@@ -1,29 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import { profile } from "@/content/profile";
-import { GlassFilter } from "@/components/glass/GlassFilter";
-import { Footer } from "@/components/sections/Footer";
-import { FooterHeightSync } from "@/components/motion/FooterHeightSync";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
 
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--ff-display",
-  display: "swap",
-});
-
-const sans = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--ff-sans",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
+const sans = Inter_Tight({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--ff-mono",
+  variable: "--ff-sans",
   display: "swap",
 });
 
@@ -62,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14100b",
+  themeColor: "#14213d",
   width: "device-width",
   initialScale: 1,
 };
@@ -73,23 +58,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={sans.variable}>
       <head>
-        {/* Runs before first paint. Adds .js so scroll-reveals start hidden
-            only when JS can reveal them, and restores a saved theme before
-            anything renders — otherwise a light-theme visitor gets a dark
-            flash on every navigation. Dark is the default, so no stored
-            preference means no attribute and no work. */}
+        {/* Runs before first paint. Adds .js so anything that collapses only does
+            so when there is JavaScript to reopen it. */}
         <script
           dangerouslySetInnerHTML={{
-            __html:
-              "document.documentElement.classList.add('js');" +
-              "try{var t=localStorage.getItem('theme');" +
-              "if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+            __html: "document.documentElement.classList.add('js');",
           }}
         />
         <script
@@ -123,20 +98,15 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <GlassFilter />
-        {/* The shell is opaque and paints above the fixed footer; the aurora
-            has to live inside it, or the shell's background would hide it. */}
-        <div className="page-shell">
-          <div className="aurora" aria-hidden>
-            <div className="aurora-stage">
-              <div className="aurora-orb" />
-            </div>
-          </div>
-          <div className="grain" aria-hidden />
-          <div className="page-content">{children}</div>
-        </div>
-        <Footer />
-        <FooterHeightSync />
+        <a
+          href="#main"
+          className="fixed top-2 left-2 z-[60] -translate-y-[200%] rounded-full bg-cream px-4 py-2 text-sm font-medium text-navy no-underline transition-transform duration-150 focus:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
       </body>
     </html>
   );
