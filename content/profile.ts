@@ -53,8 +53,8 @@ export const profile = {
     phoneHref: "+923154480975",
     github: "https://github.com/Abu-BakarYasir",
     githubHandle: "Abu-BakarYasir",
-    linkedin: "https://www.linkedin.com/in/abubakar-yasir-web-dev/",
-    linkedinHandle: "abubakar-yasir-web-dev",
+    linkedin: "https://www.linkedin.com/in/abubakar-yasir/",
+    linkedinHandle: "abubakar-yasir",
     // Two cuts of the same CV: a plain one that survives résumé parsers, and a
     // designed one for people who are actually going to look at it.
     resume: "/resume.pdf",
@@ -65,9 +65,9 @@ export const profile = {
     degree: "BS Computer Engineering",
     school: "COMSATS University Islamabad (CUI)",
     url: "https://lahore.comsats.edu.pk/",
-    from: "Sep 2022",
-    to: "Jun 2026",
-    gpa: "3.29 / 4.0",
+    from: "Aug 2022",
+    to: "Aug 2026",
+    gpa: "3.24 / 4.0",
     city: "Lahore",
   },
 } as const;
